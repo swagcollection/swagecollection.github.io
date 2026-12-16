@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>SWAGE COLLECTION</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f5f5f2;--ink:#111;--muted:#777;--line:#e4e4df;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:760px;margin:auto;padding:0 16px 100px}
+header{background:#111;color:white;padding:22px 16px 18px}
+.head{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:21px;font-weight:900;letter-spacing:2px}.sub{font-size:10px;letter-spacing:3px;color:#bbb;margin-top:5px}
+.lang{border:1px solid #555;color:#fff;background:transparent;border-radius:20px;padding:8px 12px;font-size:12px}
+.hero{margin:18px 0;background:#171717;color:white;padding:25px 20px;border-radius:14px;min-height:155px;display:flex;flex-direction:column;justify-content:center}
+.hero small{letter-spacing:3px;color:#bbb}.hero h1{font-size:29px;line-height:1.05;margin:10px 0}.hero p{margin:0;color:#ccc;font-size:13px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}.section-title h2{font-size:17px;margin:0}.section-title span{font-size:12px;color:var(--muted)}
+.filters{display:flex;gap:8px;overflow:auto;padding-bottom:5px}.filter{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:8px 13px;font-size:12px}.filter.active{background:#111;color:white;border-color:#111}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.photo{height:180px;background:#e8e8e4;display:flex;align-items:center;justify-content:center;color:#777;font-size:12px;position:relative}
+.photo{height:auto;display:block;overflow:hidden}
+.gallery-stage{height:180px;position:relative;background:#e8e8e4;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gallery-stage img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery-stage .placeholder{font-size:40px;font-weight:900;letter-spacing:2px;color:#bbb}
+.gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,0,0,.58);color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.gallery-arrow.prev{left:8px}.gallery-arrow.next{right:8px}
+.gallery-count{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;border-radius:12px;padding:4px 8px;font-size:10px}
+.gallery-thumbs{display:flex;gap:5px;padding:7px;background:#fff;overflow-x:auto;scrollbar-width:thin}
+.gallery-thumb{width:42px;height:42px;flex:0 0 42px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#eee}
+.gallery-thumb.active{border-color:#111}.gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .placeholder{font-size:40px;font-weight:900;letter-spacing:2px;color:#bbb}
+
+/* Full-screen product image viewer */
+.image-modal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.94);display:none;flex-direction:column;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.image-modal.open{display:flex}
+.image-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 12px}
+.image-modal-title{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.image-modal-close{width:40px;height:40px;border:0;border-radius:50%;background:#292929;color:#fff;font-size:25px}
+.image-modal-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#080808;border-radius:12px;touch-action:pan-y}
+.image-modal-stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform:scale(1);transform-origin:center center;transition:transform .15s ease;user-select:none;-webkit-user-drag:none}
+.image-modal-arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:40px;height:40px;background:rgba(255,255,255,.2);color:#fff;font-size:27px;z-index:2}
+.image-modal-arrow.prev{left:10px}.image-modal-arrow.next{right:10px}
+.image-modal-bottom{padding:12px 2px 4px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.image-modal-count,.image-modal-views{font-size:13px;color:#ddd}
+.image-modal-tools{display:flex;gap:8px;align-items:center}
+.image-modal-tools button{min-width:38px;height:36px;border:1px solid #555;border-radius:9px;background:#222;color:#fff;font-size:18px}
+.image-modal-thumbs{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;justify-content:center}
+.image-modal-thumb{width:52px;height:52px;flex:0 0 52px;border:2px solid transparent;border-radius:7px;overflow:hidden;padding:0;background:#222}
+.image-modal-thumb.active{border-color:#fff}.image-modal-thumb img{width:100%;height:100%;object-fit:cover}
+body.modal-open{overflow:hidden}
+.info{padding:12px}.name{font-weight:700;font-size:14px}.meta{font-size:11px;color:var(--muted);margin:5px 0 10px}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.price{font-weight:800}.add{background:#111;color:white;border:0;border-radius:20px;padding:8px 12px;font-size:12px}
+.size-select{width:100%;margin:9px 0 8px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.stock-note{font-size:11px;color:var(--muted);min-height:14px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:18px}
+.cart-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.qty{display:flex;align-items:center;gap:8px;white-space:nowrap}.qty button{width:25px;height:25px;border:1px solid var(--line);background:white;border-radius:50%}
+.total{display:flex;justify-content:space-between;font-weight:800;padding-top:14px}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}input,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;background:#fff;outline:none}textarea{min-height:70px;resize:vertical}
+.primary{width:100%;border:0;background:#111;color:white;border-radius:10px;padding:14px;font-weight:700;margin-top:14px}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+footer{text-align:center;color:#888;font-size:11px;padding:25px 0}
+.cartbar{position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none;z-index:5}
+.cartbar button{max-width:728px;margin:auto;display:flex;width:100%;justify-content:space-between;background:transparent;color:#fff;border:0;font-weight:700}
+.empty{color:#888;font-size:13px;padding:8px 0}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery-stage{height:210px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">SWAGE COLLECTION</div><div class="sub">STREETWEAR • EVERYDAY STYLE</div></div><button class="lang" id="langBtn">ខ្មែរ / EN</button></div></header>
+<main class="wrap">
+<section class="hero"><small>NEW SEASON / 2026</small><h1>WEAR YOUR<br>OWN STYLE.</h1><p>Discover your everyday streetwear essentials.</p></section>
+<div class="section-title"><h2 id="productsTitle">Shop collection</h2><span id="productCount">Loading...</span></div>
+<div class="filters" id="filters">
+<button class="filter active" data-cat="All">All</button>
+<button class="filter" data-cat="Jorts">Jorts</button>
+<button class="filter" data-cat="Short Pant">Short Pant</button>
+<button class="filter" data-cat="Belts">Belts</button>
+<button class="filter" data-cat="Baggy Jeans">Baggy Jeans</button>
+<button class="filter" data-cat="Boxy Fit">Boxy Fit</button>
+<button class="filter" data-cat="Slim Fit">Slim Fit</button>
+<button class="filter" data-cat="Beanie Hat">Beanie Hat</button>
+<button class="filter" data-cat="Long Sleeve">Long Sleeve</button>
+<button class="filter" data-cat="Hoodie">Hoodie</button>
+</div>
+<div class="grid" id="products"><div class="empty">Loading products...</div></div>
+<section class="panel" id="cartPanel">
+<div class="section-title" style="margin:0 0 8px"><h2 id="cartTitle">Your cart</h2><span id="cartCount">0 items</span></div>
+<div id="cartItems"><div class="empty">Your cart is empty.</div></div>
+<div class="total"><span id="subtotalLabel">Subtotal</span><span id="subtotal">$0.00</span></div>
+<div class="total" style="font-weight:500;padding-top:8px"><span id="deliveryLabel">Delivery Fee</span><span id="deliveryFee">$2.00</span></div>
+<div class="total" style="border-top:1px solid var(--line);margin-top:10px;padding-top:12px"><span id="grandTotalLabel">Grand Total</span><span id="total">$0.00</span></div>
+</section>
+<section class="panel">
+<h2 style="font-size:17px;margin:0" id="checkoutTitle">Checkout</h2>
+<label for="customer" id="nameLabel">Your name</label><input id="customer" placeholder="Full name" autocomplete="name">
+<label for="phone" id="phoneLabel">Phone number</label><input id="phone" placeholder="e.g. 012 345 678" inputmode="tel">
+<label for="address" id="addressLabel">Delivery address</label><textarea id="address" placeholder="District, street, village..."></textarea>
+<button class="primary" id="orderBtn">PLACE ORDER VIA TELEGRAM</button>
+<p class="note" id="note">Products, sizes and stock are loaded from our live inventory. Orders are sent to our shop for confirmation.</p>
+</section>
+  
+<section style="margin:20px 0;padding:20px;background:#fff;border:1px solid #e4e4e4;border-radius:12px;text-align:center;">
+  <h3 style="margin:0 0 15px;">FOLLOW SWAGE COLLECTION</h3>
+
+  <a href="https://t.me/SwageCollection"
+     target="_blank"
+     style="display:block;background:#229ED9;color:white;padding:13px;margin:10px 0;border-radius:25px;text-decoration:none;font-weight:bold;">
+    ✈️ Telegram Group
+  </a>
+
+  <a href="https://t.me/Swage_Collection"
+     target="_blank"
+     style="display:block;background:#168ACB;color:white;padding:13px;margin:10px 0;border-radius:25px;text-decoration:none;font-weight:bold;">
+    💬 Message Seller on Telegram
+  </a>
+
+  <a href="https://www.facebook.com/share/1GadXxBmo1/?mibextid=wwXIfr"
+     target="_blank"
+     style="display:block;background:#1877F2;color:white;padding:13px;margin:10px 0;border-radius:25px;text-decoration:none;font-weight:bold;">
+    f Facebook Page
+  </a>
+
+  <a href="https://www.tiktok.com/@swage_collection?_r=1&_t=ZS-9Bt1xxB8bo8"
+     target="_blank"
+     style="display:block;background:#111;color:white;padding:13px;margin:10px 0;border-radius:25px;text-decoration:none;font-weight:bold;">
+    ♪ TikTok
+  </a>
+</section>
+<footer>© 2026 SWAGE COLLECTION · THANK YOU FOR SHOPPING WITH US</footer>
+</main>
+<div class="cartbar" id="cartBar"><button id="cartBarBtn"><span id="barLabel">VIEW CART</span><span id="barTotal">$0.00 · 0</span></button></div>
+<div class="image-modal" id="imageModal" aria-hidden="true">
+  <div class="image-modal-head">
+    <div class="image-modal-title" id="imageModalTitle">Product</div>
+    <button class="image-modal-close" id="imageModalClose" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="image-modal-stage" id="imageModalStage">
+    <button class="image-modal-arrow prev" id="imageModalPrev" type="button" aria-label="Previous image">‹</button>
+    <img id="imageModalImage" src="" alt="Product image">
+    <button class="image-modal-arrow next" id="imageModalNext" type="button" aria-label="Next image">›</button>
+  </div>
+  <div class="image-modal-bottom">
+    <span class="image-modal-count" id="imageModalCount">1 / 1</span>
+    <span class="image-modal-views" id="imageModalViews">◉ 0 Views</span>
+    <div class="image-modal-tools">
+      <button id="imageZoomOut" type="button" aria-label="Zoom out">−</button>
+      <button id="imageZoomReset" type="button" aria-label="Reset zoom">1×</button>
+      <button id="imageZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+  </div>
+  <div class="image-modal-thumbs" id="imageModalThumbs"></div>
+</div>
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const ORDER_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby-5uH9cLfaFGkcehjsX9Z4LfWTdNiI81yRj5VASTA1npc7itVqZ4BzsMkV-J409aJRqg/exec";
+const DELIVERY_FEE = 2.00; // One delivery fee per order
+const SELLER_TELEGRAM_URL = "https://t.me/Swage_Collection";
+let products = [];
+let cart = {};
+let category = "All";
+let kh = false;
+
+const money = n => "$" + Number(n || 0).toFixed(2);
+function parseStock(value) {
+  const result = {};
+  String(value || "").split(",").forEach(part => {
+    const bits = part.trim().split(":");
+    const size = (bits[0] || "").trim();
+    if (size) result[size] = Math.max(0, Number(bits[1]) || 0);
+  });
+  return result;
+}
+function available(p, size) {
+  return Number((p.stockMap || {})[size] || 0);
+}
+function loadProducts() {
+  const callbackName = "swageProductsCallback";
+  window[callbackName] = function(data) {
+    products = (Array.isArray(data) ? data : []).map(p => ({
+      ...p,
+      id: String(p.id),
+      price: Number(p.price) || 0,
+      sizes: Array.isArray(p.sizes) ? p.sizes : [],
+      stockMap: parseStock(p.stock)
+    }));
+    renderProducts();
+  };
+  const script = document.createElement("script");
+  script.src = ORDER_WEB_APP_URL + "?action=products&callback=" + callbackName + "&_=" + Date.now();
+  script.onerror = () => {
+    document.getElementById("products").innerHTML =
+      '<div class="empty">Could not load products. Please refresh the page.</div>';
+    document.getElementById("productCount").textContent = "0 items";
+  };
+  document.body.appendChild(script);
+}
+function getProductImages(product) {
+  let list = [];
+  if (Array.isArray(product.images)) list = product.images;
+  else if (typeof product.images === "string") list = product.images.split(/[\n|]+/);
+  else if (product.image) list = [product.image];
+  return [...new Set(list.map(url => String(url || "").trim()).filter(Boolean))];
+}
+let modalImages = [];
+let modalIndex = 0;
+let modalZoom = 1;
+let modalProductId = "";
+function trackGlobalProductView(productId, display) {
+  const callbackName = "swageViewCallback_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+  window[callbackName] = function(result) {
+    if (result && result.success && display) {
+      display.textContent = "◉ " + Number(result.views || 0).toLocaleString() + " Views";
+    }
+    try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+    if (script.parentNode) script.parentNode.removeChild(script);
+  };
+  const script = document.createElement("script");
+  script.src = ORDER_WEB_APP_URL + "?action=trackView&productId=" + encodeURIComponent(productId) + "&callback=" + callbackName + "&_=" + Date.now();
+  script.onerror = () => {
+    try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+    if (script.parentNode) script.parentNode.removeChild(script);
+  };
+  document.body.appendChild(script);
+}
+
+function setModalZoom(value) {
+  modalZoom = Math.max(1, Math.min(3, value));
+  const image = document.getElementById("imageModalImage");
+  image.style.transform = "scale(" + modalZoom + ")";
+  document.getElementById("imageZoomReset").textContent = modalZoom.toFixed(1).replace(/\.0$/, "") + "×";
+}
+function showModalImage(next) {
+  if (!modalImages.length) return;
+  modalIndex = (next + modalImages.length) % modalImages.length;
+  const image = document.getElementById("imageModalImage");
+  image.src = modalImages[modalIndex];
+  image.alt = document.getElementById("imageModalTitle").textContent + " image " + (modalIndex + 1);
+  document.getElementById("imageModalCount").textContent = (modalIndex + 1) + " / " + modalImages.length;
+  document.querySelectorAll(".image-modal-thumb").forEach((thumb, i) => thumb.classList.toggle("active", i === modalIndex));
+  setModalZoom(1);
+}
+function openImageModal(product, images, startIndex) {
+  modalProductId = String(product.id);
+  modalImages = images.slice();
+  modalIndex = startIndex || 0;
+  const viewsDisplay = document.getElementById("imageModalViews");
+  document.getElementById("imageModalTitle").textContent = product.name || "Product";
+  viewsDisplay.textContent = "◉ " + Number(product.views || 0).toLocaleString() + " Views";
+  document.getElementById("imageModalThumbs").innerHTML = modalImages.map((url, i) =>
+    `<button class="image-modal-thumb ${i === modalIndex ? "active" : ""}" type="button" aria-label="View image ${i + 1}"><img src="${escapeHtml(url)}" alt=""></button>`
+  ).join("");
+  document.querySelectorAll(".image-modal-thumb").forEach((thumb, i) => thumb.addEventListener("click", () => showModalImage(i)));
+  showModalImage(modalIndex);
+  const modal = document.getElementById("imageModal");
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  trackGlobalProductView(modalProductId, viewsDisplay);
+  if (tg && tg.BackButton) { try { tg.BackButton.show(); } catch (e) {} }
+}
+function closeImageModal() {
+  const modal = document.getElementById("imageModal");
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+  document.getElementById("imageModalImage").src = "";
+  if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch (e) {} }
+}
+function setupProductGalleries() {
+  document.querySelectorAll(".product-gallery").forEach(gallery => {
+    const images = JSON.parse(gallery.dataset.images || "[]");
+    if (!images.length) return;
+    const product = { id: gallery.dataset.productId, name: gallery.dataset.productName, views: Number(gallery.dataset.productViews) || 0 };
+    let index = 0;
+    const main = gallery.querySelector(".gallery-main-image");
+    const count = gallery.querySelector(".gallery-count");
+    const thumbs = [...gallery.querySelectorAll(".gallery-thumb")];
+    const show = next => {
+      index = (next + images.length) % images.length;
+      main.src = images[index];
+      if (count) count.textContent = (index + 1) + " / " + images.length;
+      thumbs.forEach((thumb, i) => thumb.classList.toggle("active", i === index));
+    };
+    const prev = gallery.querySelector(".gallery-prev");
+    const next = gallery.querySelector(".gallery-next");
+    if (prev) prev.addEventListener("click", event => { event.stopPropagation(); show(index - 1); });
+    if (next) next.addEventListener("click", event => { event.stopPropagation(); show(index + 1); });
+    thumbs.forEach((thumb, i) => thumb.addEventListener("click", event => { event.stopPropagation(); show(i); }));
+    const stage = gallery.querySelector(".gallery-stage");
+    stage.addEventListener("click", () => openImageModal(product, images, index));
+    stage.style.cursor = "zoom-in";
+    let startX = 0;
+    stage.addEventListener("touchstart", event => { startX = event.changedTouches[0].clientX; }, {passive:true});
+    stage.addEventListener("touchend", event => {
+      const delta = event.changedTouches[0].clientX - startX;
+      if (Math.abs(delta) > 45) show(index + (delta < 0 ? 1 : -1));
+    }, {passive:true});
+  });
+}
+
+function renderProducts() {
+  const visible = products.filter(p =>
+    category === "All" || p.category === category
+  );
+  document.getElementById("productCount").textContent = products.length + " items";
+  document.getElementById("products").innerHTML = visible.length ? visible.map(p => {
+    const sizeOptions = p.sizes.map(size => {
+      const qty = available(p, size);
+      return `<option value="${escapeHtml(size)}" ${qty < 1 ? "disabled" : ""}>${escapeHtml(size)}</option>`;
+    }).join("");
+    const images = getProductImages(p);
+    const safeImages = escapeHtml(JSON.stringify(images));
+    const imageGallery = images.length
+      ? `<div class="product-gallery" data-product-id="${escapeHtml(p.id)}" data-product-name="${escapeHtml(p.name)}" data-product-views="${Number(p.views) || 0}" data-images="${safeImages}">
+          <div class="gallery-stage">
+            <img class="gallery-main-image" src="${escapeHtml(images[0])}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none'">
+            ${images.length > 1 ? `<button class="gallery-arrow prev gallery-prev" type="button" aria-label="Previous image">‹</button><button class="gallery-arrow next gallery-next" type="button" aria-label="Next image">›</button><span class="gallery-count">1 / ${images.length}</span>` : ""}
+          </div>
+          ${images.length > 1 ? `<div class="gallery-thumbs">${images.map((url, i) => `<button class="gallery-thumb ${i === 0 ? "active" : ""}" type="button" aria-label="View image ${i + 1}"><img src="${escapeHtml(url)}" alt=""></button>`).join("")}</div>` : ""}
+        </div>`
+      : `<div class="gallery-stage"><span class="placeholder">${escapeHtml((p.name || "SWAGE").slice(0, 6))}</span></div>`;
+    const inStock = p.sizes.some(size => available(p, size) > 0);
+    return `<article class="product">
+      <div class="photo">${imageGallery}</div>
+      <div class="info">
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="meta">${escapeHtml(p.category || "Collection")}</div>
+        <div class="price-row"><span class="price">${money(p.price)}</span></div>
+        <select class="size-select" id="size-${safeId(p.id)}" ${inStock ? "" : "disabled"}>
+          <option value="">${inStock ? "Choose size" : "Out of stock"}</option>${sizeOptions}
+        </select>
+        <div class="stock-note">${inStock ? "Select your size" : "Currently unavailable"}</div>
+        <button class="add" style="width:100%" onclick="addToCart('${escapeJs(p.id)}')" ${inStock ? "" : "disabled"}>+ Add to cart</button>
+      </div>
+    </article>`;
+  }).join("") : '<div class="empty">No products found.</div>';
+  setupProductGalleries();
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function escapeJs(value) {
+  return String(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+function safeId(value) {
+  return String(value).replace(/[^a-zA-Z0-9_-]/g, "_");
+}
+function addToCart(id) {
+  const product = products.find(p => p.id === String(id));
+  if (!product) return;
+  const select = document.getElementById("size-" + safeId(id));
+  const size = select ? select.value : "";
+  if (!size) {
+    alert(kh ? "សូមជ្រើសរើស Size ជាមុនសិន។" : "Please choose a size first.");
+    return;
+  }
+  const key = String(id) + "|" + size;
+  const current = Number(cart[key] || 0);
+  if (current + 1 > available(product, size)) {
+    alert(kh ? "Size នេះមិនមានស្តុកគ្រប់គ្រាន់ទេ។" : "Not enough stock for this size.");
+    return;
+  }
+  cart[key] = current + 1;
+  renderCart();
+}
+function changeCart(id, size, delta) {
+  const key = String(id) + "|" + size;
+  const product = products.find(p => p.id === String(id));
+  const next = Number(cart[key] || 0) + delta;
+  if (next <= 0) delete cart[key];
+  else if (product && next <= available(product, size)) cart[key] = next;
+  renderCart();
+}
+function renderCart() {
+  const entries = Object.entries(cart).map(([key, quantity]) => {
+    const [id, size] = key.split("|");
+    const product = products.find(p => p.id === id);
+    return product ? { ...product, size, quantity } : null;
+  }).filter(Boolean);
+  const count = entries.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = entries.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const deliveryFee = count > 0 ? DELIVERY_FEE : 0;
+  const grandTotal = subtotal + deliveryFee;
+  document.getElementById("cartCount").textContent = count + " items";
+  document.getElementById("subtotal").textContent = money(subtotal);
+  document.getElementById("deliveryFee").textContent = money(deliveryFee);
+  document.getElementById("total").textContent = money(grandTotal);
+  document.getElementById("cartItems").innerHTML = entries.length ? entries.map(item =>
+    `<div class="cart-row">
+      <div><b>${escapeHtml(item.name)}</b><br><span style="color:#777">Size: ${escapeHtml(item.size)} · ${money(item.price)} each</span></div>
+      <div class="qty">
+        <button onclick="changeCart('${escapeJs(item.id)}','${escapeJs(item.size)}',-1)">−</button>
+        ${item.quantity}
+        <button onclick="changeCart('${escapeJs(item.id)}','${escapeJs(item.size)}',1)" ${item.quantity >= available(item, item.size) ? "disabled" : ""}>+</button>
+      </div>
+    </div>`
+  ).join("") : '<div class="empty">Your cart is empty.</div>';
+  document.getElementById("cartBar").style.display = count ? "block" : "none";
+  document.getElementById("barTotal").textContent = money(grandTotal) + " · " + count;
+}
+document.getElementById("imageModalClose").addEventListener("click", closeImageModal);
+document.getElementById("imageModalPrev").addEventListener("click", () => showModalImage(modalIndex - 1));
+document.getElementById("imageModalNext").addEventListener("click", () => showModalImage(modalIndex + 1));
+document.getElementById("imageZoomIn").addEventListener("click", () => setModalZoom(modalZoom + 0.5));
+document.getElementById("imageZoomOut").addEventListener("click", () => setModalZoom(modalZoom - 0.5));
+document.getElementById("imageZoomReset").addEventListener("click", () => setModalZoom(1));
+document.getElementById("imageModalImage").addEventListener("dblclick", () => setModalZoom(modalZoom > 1 ? 1 : 2));
+document.getElementById("imageModal").addEventListener("click", event => {
+  if (event.target.id === "imageModal") closeImageModal();
+});
+document.addEventListener("keydown", event => {
+  if (!document.getElementById("imageModal").classList.contains("open")) return;
+  if (event.key === "Escape") closeImageModal();
+  if (event.key === "ArrowLeft") showModalImage(modalIndex - 1);
+  if (event.key === "ArrowRight") showModalImage(modalIndex + 1);
+});
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    category = button.dataset.cat;
+    document.querySelectorAll(".filter").forEach(item =>
+      item.classList.toggle("active", item === button)
+    );
+    renderProducts();
+  });
+});
+document.getElementById("cartBarBtn").onclick = () =>
+  document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"});
+
+document.getElementById("orderBtn").onclick = async () => {
+  const button = document.getElementById("orderBtn");
+  const entries = Object.entries(cart).map(([key, quantity]) => {
+    const [id, size] = key.split("|");
+    const product = products.find(p => p.id === id);
+    return product ? { id, name: product.name, size, quantity, price: product.price } : null;
+  }).filter(Boolean);
+
+  if (!entries.length) {
+    alert(kh ? "សូមបន្ថែមទំនិញក្នុងកន្ត្រកជាមុនសិន។" : "Please add products to your cart first.");
+    return;
+  }
+  const name = document.getElementById("customer").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const address = document.getElementById("address").value.trim();
+  if (!name || !phone || !address) {
+    alert(kh ? "សូមបំពេញឈ្មោះ លេខទូរស័ព្ទ និងអាសយដ្ឋាន។" : "Please fill in your name, phone number and delivery address.");
+    return;
+  }
+  for (const item of entries) {
+    const product = products.find(p => p.id === item.id);
+    if (!product || item.quantity > available(product, item.size)) {
+      alert(kh ? "ស្តុកបានផ្លាស់ប្តូរ។ សូម Refresh ហើយពិនិត្យម្តងទៀត។" : "Stock has changed. Please refresh and check your cart again.");
+      return;
+    }
+  }
+  const subtotal = entries.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const deliveryFee = DELIVERY_FEE;
+  const total = subtotal + deliveryFee;
+  const payload = { name, phone, address, items: entries, subtotal, deliveryFee, total };
+
+  button.disabled = true;
+  const oldText = button.textContent;
+  button.textContent = kh ? "កំពុងផ្ញើ..." : "SENDING...";
+  try {
+    await fetch(ORDER_WEB_APP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify(payload)
+    });
+    alert(kh
+      ? "បានផ្ញើសំណើបញ្ជាទិញហើយ។ សូមរង់ចាំការបញ្ជាក់ពីហាង។"
+      : "Order request sent. Please wait for the shop to confirm your order.");
+    cart = {};
+    renderCart();
+    ["customer","phone","address"].forEach(id => document.getElementById(id).value = "");
+    loadProducts();
+  } catch (error) {
+    alert(kh ? "ផ្ញើមិនបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកម្ដងទៀត។" : "Could not send the order. Please check your connection and try again.");
+  } finally {
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+};
+document.getElementById("langBtn").onclick = () => {
+  kh = !kh;
+  document.getElementById("productsTitle").textContent = kh ? "ទំនិញរបស់យើង" : "Shop collection";
+  document.getElementById("cartTitle").textContent = kh ? "កន្ត្រកទំនិញ" : "Your cart";
+  document.getElementById("checkoutTitle").textContent = kh ? "បញ្ជាទិញ" : "Checkout";
+  document.getElementById("nameLabel").textContent = kh ? "ឈ្មោះរបស់អ្នក" : "Your name";
+  document.getElementById("phoneLabel").textContent = kh ? "លេខទូរស័ព្ទ" : "Phone number";
+  document.getElementById("addressLabel").textContent = kh ? "អាសយដ្ឋានដឹកជញ្ជូន" : "Delivery address";
+  document.getElementById("orderBtn").textContent = kh ? "បញ្ជាទិញតាម TELEGRAM" : "PLACE ORDER VIA TELEGRAM";
+  document.getElementById("barLabel").textContent = kh ? "មើលកន្ត្រក" : "VIEW CART";
+  document.getElementById("subtotalLabel").textContent = kh ? "តម្លៃទំនិញសរុប" : "Subtotal";
+  document.getElementById("deliveryLabel").textContent = kh ? "ថ្លៃដឹកជញ្ជូន" : "Delivery Fee";
+  document.getElementById("grandTotalLabel").textContent = kh ? "សរុបត្រូវបង់" : "Grand Total";
+};
+loadProducts();
+renderCart();
+</script>
+</body>
+</html>
